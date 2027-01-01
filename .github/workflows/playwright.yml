@@ -1,0 +1,55 @@
+name: playwright
+
+on:
+  push:
+    branches: [master, ci]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check types
+        run: npx tsc --noEmit
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps --only-shell
+
+      - name: Check out the training stack
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: slawekradzyminski/awesome-localstack
+          ref: b2c8d56e1cc6c66416b454c9d06a78f6cc521678
+          path: .stack
+          persist-credentials: false
+      - name: Start the lightweight stack
+        working-directory: .stack
+        run: docker compose -f lightweight-docker-compose.yml up -d --wait
+
+      - name: Run tests
+        run: npm test
+        env:
+          APP_BASE_URL: http://localhost:8081
+
+      - name: Upload traces of failed tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
