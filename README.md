@@ -1,9 +1,9 @@
-# 🧪 Test Automation in Practice 2026
+# 🧪 Test Automation in Practice 2027
 
 A TypeScript-based Playwright suite for validating the current gateway-first application stack powered by awesome-localstack.
 
-This setup was last verified on August 23, 2026 with Node.js 24 LTS and
-Playwright 1.63.0.
+This setup was last verified on January 1, 2027 with Node.js 24 LTS and
+Playwright 1.66.1.
 
 ## 📦 Project Overview
 
@@ -49,8 +49,8 @@ If you use nvm, select the repository's declared Node.js version with `nvm use`.
 1. **Clone the Repository**
 
 ```bash
-git clone https://github.com/slawekradzyminski/playwright-2026
-cd playwright-2026
+git clone https://github.com/slawekradzyminski/playwright-2027
+cd playwright-2027
 ```
 
 2. **Install Dependencies**
